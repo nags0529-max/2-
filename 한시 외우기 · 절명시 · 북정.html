@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한시 외우기 · 절명시 · 북정</title>
+<meta name="claude:search" content="성삼문의 절명시와 남이의 북정, 두 편의 한시를 외우기 위한 학습 사이트입니다. 세로쓰기 시를 눌러 한자의 훈음을 보고, 한자 카드를 넘기고, 빈칸 채우기 퀴즈로 암기합니다. 한문 단어장, 암송 연습 도구와 비슷합니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap">
+<style>
+:root{--bg:#E4EAE5;--paper:#F3F6F2;--ink:#1B2B30;--mute:#5A6C6E;--seal:#A8291F;--line:#B3C2BA;--ok:#2F6B4F;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121D1C;--paper:#1A2927;--ink:#E3EBE5;--mute:#93A8A3;--seal:#E0685B;--line:#34484A;--ok:#7CC4A0;--on:#121D1C}}
+:root[data-theme="dark"]{--bg:#121D1C;--paper:#1A2927;--ink:#E3EBE5;--mute:#93A8A3;--seal:#E0685B;--line:#34484A;--ok:#7CC4A0;--on:#121D1C}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif KR","Noto Serif CJK KR","Batang",serif;line-height:1.7}
+.w{max-width:640px;margin:0 auto;padding:1.2rem 1rem 3rem}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+h1{font-size:1.35rem;margin:0}
+.seal{background:var(--seal);color:var(--on);width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:3px;font-size:1.4rem;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.tabs{display:flex;gap:.4rem;margin-bottom:.7rem}
+.tabs button{flex:1;padding:.5rem .3rem;background:none;border:1px solid var(--line);border-radius:6px;font-size:.95rem}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meta{color:var(--mute);font-size:.9rem;margin:.9rem 0 .5rem}
+.poem{display:flex;flex-direction:row-reverse;justify-content:center;background:var(--paper);border:1px solid var(--line);padding:1rem .6rem;border-radius:6px}
+.ln{display:flex;flex-direction:column;padding:0 clamp(.15rem,1.8vw,.7rem);border-left:1px solid var(--line)}
+.ln:last-child{border-left:0}
+.c{width:1.3em;height:1.3em;border:0;background:none;font-size:clamp(1.8rem,8.2vw,2.7rem);line-height:1.25;border-radius:4px;padding:0;text-align:center}
+.c.on{background:var(--seal);color:var(--on)}
+.c.blank{color:var(--mute);border:1px dashed var(--mute);font-size:clamp(1.5rem,7vw,2.3rem)}
+.c.cur{border:2px solid var(--seal);color:var(--seal)}
+.c.ok{color:var(--ok);font-weight:700}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.9rem 1rem;margin-top:.8rem}
+.big{font-size:2.6rem;line-height:1.2}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.btn{padding:.5rem .9rem;background:none;border:1px solid var(--ink);border-radius:6px}
+.btn.p{background:var(--ink);color:var(--bg)}
+.mu{color:var(--mute);font-size:.9rem}
+.rd{cursor:pointer}
+.rd.bl span.r{filter:blur(6px)}
+.ls p{margin:.5rem 0}
+.ls b{font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.7rem}
+.opts button{padding:.4rem 0;background:none;border:1px solid var(--line);border-radius:6px;font-size:1.7rem;line-height:1.3}
+.opts button small{display:block;font-size:.72rem;color:var(--mute)}
+.opts button:disabled{opacity:.35;text-decoration:line-through}
+.card{width:100%;min-height:15rem;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1rem;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.card .big{font-size:5rem}
+.hl{color:var(--seal);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.shake{animation:s .25s}@keyframes s{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>한시 외우기</h1><div class="seal" aria-hidden="true">誦</div></header>
+<div class="tabs" id="ps" role="group" aria-label="시 선택"></div>
+<div class="tabs" id="ms" role="group" aria-label="학습 방식"></div>
+<main id="app"></main>
+</div>
+<script>
+const L=(h,r,k,m)=>({h,r,m,c:k.split(',').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),x.slice(i+1)]})});
+const P=[
+{t:'絕命詩',k:'절명시',a:'성삼문(成三問)',f:'오언절구 · 20자',l:[
+L('擊鼓催人命','격고최인명','칠 격,북 고,재촉할 최,사람 인,목숨 명','북소리는 사람의 목숨을 재촉하는데'),
+L('回首日欲斜','회수일욕사','돌 회,머리 수,해 일,하고자 할 욕,비낄 사','고개 돌려 보니 해는 기울려 하네'),
+L('黃泉無一店','황천무일점','누를 황,샘 천,없을 무,한 일,가게 점','저승길에는 주막 하나 없으니'),
+L('今夜宿誰家','금야숙수가','이제 금,밤 야,묵을 숙,누구 수,집 가','오늘 밤은 뉘 집에서 묵을꼬')]},
+{t:'北征',k:'북정',a:'남이(南怡)',f:'칠언절구 · 28자',l:[
+L('白頭山石磨刀盡','백두산석마도진','흰 백,머리 두,뫼 산,돌 석,갈 마,칼 도,다할 진','백두산의 돌은 칼을 갈아 다 없애고'),
+L('豆滿江波飮馬無','두만강파음마무','콩 두,찰 만,강 강,물결 파,마시게 할 음,말 마,없을 무','두만강의 물은 말에게 먹여 없애리라'),
+L('男兒二十未平國','남아이십미평국','사내 남,아이 아,두 이,열 십,아닐 미,평정할 평,나라 국','사나이 스무 살에 나라를 평정하지 못하면'),
+L('後世誰稱大丈夫','후세수칭대장부','뒤 후,세상 세,누구 수,일컬을 칭,큰 대,어른 장,사내 부','후세에 누가 대장부라 일컫겠는가')]}];
+const $=q=>document.querySelector(q),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const s={p:0,m:'read',sel:null,hide:false,lv:2};
+const pc=()=>P[s.p];
+function all(){const o=[],z={};pc().l.forEach((l,li)=>[...l.h].forEach((ch,i)=>{if(!z[ch]){z[ch]=1;o.push({ch,hun:l.c[i][0],eum:l.c[i][1],li})}}));return o}
+function reset(){s.sel=null;s.deck=sh(all());s.ci=0;s.fl=false;s.miss=[];gen()}
+function gen(){s.bk={};s.act=null;s.ok=0;s.ng=0;pc().l.forEach((l,li)=>{sh([...l.h].map((_,i)=>i)).slice(0,s.lv).forEach(i=>s.bk[li+','+i]=0)})}
+function poem(fn){return '<div class="poem">'+pc().l.map((l,li)=>'<div class="ln">'+[...l.h].map((ch,i)=>fn(ch,li,i)).join('')+'</div>').join('')+'</div>'}
+function tabs(){
+ $('#ps').innerHTML=P.map((p,i)=>`<button aria-pressed="${s.p==i}" data-p="${i}">${p.k} · ${p.a.split('(')[0]}</button>`).join('');
+ $('#ms').innerHTML=[['read','읽기'],['card','한자 카드'],['quiz','빈칸 채우기']].map(m=>`<button aria-pressed="${s.m==m[0]}" data-m="${m[0]}">${m[1]}</button>`).join('')}
+function read(){
+ const p=pc();let info='<p class="mu" style="margin:0">한자를 누르면 훈음이 나와요.</p>';
+ if(s.sel){const[li,i]=s.sel,l=p.l[li],ch=[...l.h][i];info=`<div class="big">${ch}</div><div>${l.c[i][0]} ${l.c[i][1]}</div><p class="mu" style="margin:.4rem 0 0">${l.h} (${l.r})<br>${l.m}</p>`}
+ return `<p class="meta">〈${p.t}〉 ${p.k} · ${p.a} · ${p.f}</p>`+poem((ch,li,i)=>`<button class="c${s.sel&&s.sel[0]==li&&s.sel[1]==i?' on':''}" data-r="${li},${i}">${ch}</button>`)+
+ `<div class="box">${info}</div><div class="box ls"><div class="row" style="margin:0 0 .3rem;justify-content:space-between;align-items:center"><b>독음 · 뜻</b><button class="btn" data-a="hide">${s.hide?'독음 보이기':'독음 가리기'}</button></div>`+
+ p.l.map(l=>`<p class="rd${s.hide?' bl':''}" data-a="unb"><span class="r"><b>${l.r}</b></span><br><span class="mu">${l.m}</span></p>`).join('')+'</div>'}
+function card(){
+ const n=s.deck.length;
+ if(s.ci>=n){const k=n-s.miss.length;return `<div class="box" style="text-align:center"><div class="big">${k} / ${n}</div><p>알고 있는 한자 ${k}개</p><div class="row" style="justify-content:center">${s.miss.length?`<button class="btn p" data-a="redo">헷갈린 ${s.miss.length}개 다시</button>`:''}<button class="btn" data-a="restart">처음부터 다시</button></div></div>`}
+ const d=s.deck[s.ci],l=pc().l[d.li];
+ const line=[...l.h].map(c=>c==d.ch?`<span class="hl">${c}</span>`:c).join('');
+ const face=s.fl?`<div style="font-size:2rem">${d.hun} ${d.eum}</div><p class="mu" style="margin:.6rem 0 0">${line}<br>${l.r}</p>`:`<div class="big">${d.ch}</div><p class="mu" style="margin:0">눌러서 뒤집기</p>`;
+ return `<p class="meta">${s.ci+1} / ${n}</p><button class="card" data-a="flip" aria-label="카드 뒤집기">${face}</button>`+
+ (s.fl?`<div class="row"><button class="btn p" data-a="know">알아요</button><button class="btn" data-a="miss">헷갈려요</button></div>`:'')}
+function quiz(){
+ const p=pc(),keys=Object.keys(s.bk),left=keys.filter(k=>!s.bk[k]).length;
+ let h=`<div class="tabs" style="margin-top:.2rem">${[[1,'줄마다 1자'],[2,'2자'],[3,'3자'],[7,'전부']].map(v=>`<button aria-pressed="${s.lv==v[0]}" data-lv="${v[0]}">${v[1]}</button>`).join('')}</div>`;
+ h+=poem((ch,li,i)=>{const k=li+','+i;if(!(k in s.bk))return `<span class="c" style="display:block">${ch}</span>`;
+  if(s.bk[k])return `<span class="c ok" style="display:block">${ch}</span>`;
+  return `<button class="c blank${s.act==k?' cur':''}" data-b="${k}">?</button>`});
+ if(!left){h+=`<div class="box" style="text-align:center"><div class="big">완성</div><p>맞힌 것 ${s.ok} · 틀린 것 ${s.ng}</p><button class="btn p" data-a="gen">새 빈칸으로 다시</button></div>`}
+ else if(s.act){const l=p.l[s.act.split(',')[0]];
+  h+=`<div class="box"><div class="mu">${l.m}</div><div class="opts">${s.opts.map(o=>`<button data-o="${o.ch}"${s.wr.includes(o.ch)?' disabled':''}>${o.ch}<small>${o.hun} ${o.eum}</small></button>`).join('')}</div></div>`}
+ else h+=`<div class="box mu">빈칸 ${left}개 남음. ?를 눌러 알맞은 한자를 고르세요.</div>`;
+ return h}
+function render(){tabs();$('#app').innerHTML=({read,card,quiz})[s.m]()}
+function act(k){s.act=k;const[li,i]=k.split(','),ans=[...pc().l[li].h][i],A=all();s.opts=sh([A.find(x=>x.ch==ans),...sh(A.filter(x=>x.ch!=ans)).slice(0,3)]);s.wr=[]}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,.rd');if(!t)return;const d=t.dataset;
+ if(d.p!==undefined){s.p=+d.p;reset()}
+ else if(d.m){s.m=d.m}
+ else if(d.r){s.sel=d.r.split(',').map(Number)}
+ else if(d.lv){s.lv=+d.lv;gen()}
+ else if(d.b){act(d.b)}
+ else if(d.o){const k=s.act,ans=[...pc().l[k.split(',')[0]].h][k.split(',')[1]];
+  if(d.o==ans){s.bk[k]=1;s.ok++;const nx=Object.keys(s.bk).find(x=>!s.bk[x]);nx?act(nx):s.act=null}
+  else{s.ng++;s.wr.push(d.o);render();const c=$('.opts');c&&c.classList.add('shake');return}}
+ else if(d.a=='hide'){s.hide=!s.hide}
+ else if(d.a=='unb'){if(t.classList.contains('bl')){t.classList.remove('bl');return}}
+ else if(d.a=='flip'){s.fl=!s.fl}
+ else if(d.a=='know'||d.a=='miss'){if(d.a=='miss')s.miss.push(s.deck[s.ci]);s.ci++;s.fl=false}
+ else if(d.a=='redo'){s.deck=sh(s.miss);s.miss=[];s.ci=0;s.fl=false}
+ else if(d.a=='restart'){s.deck=sh(all());s.miss=[];s.ci=0;s.fl=false}
+ else if(d.a=='gen'){gen()}
+ else return;
+ render()});
+reset();render();
+</script>
+</body>
+</html>
